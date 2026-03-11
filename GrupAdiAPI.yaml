@@ -1,0 +1,411 @@
+openapi: 3.0.0
+info:
+  title: Tekstil E-Ticaret Platformu API
+  version: 1.0.0
+  description: |
+    Bu doküman, tekstil e-ticaret platformunun backend API'sini ve frontend ile entegrasyonunu kapsamaktadır.
+    Tüm endpoint'ler için HTTP metodu, URL, açıklama, parametreler ve frontend tarafında nasıl kullanıldığı detaylıca açıklanmıştır.
+servers:
+  - url: http://localhost:5000/api
+    description: Geliştirme Sunucusu
+
+tags:
+  - name: Auth
+    description: Kullanıcı kimlik doğrulama işlemleri
+  - name: Products
+    description: Ürün işlemleri
+  - name: Cart
+    description: Sepet işlemleri
+  - name: Orders
+    description: Sipariş işlemleri
+  - name: Profile
+    description: Kullanıcı profil işlemleri
+  - name: Admin
+    description: Yönetici işlemleri
+
+paths:
+  /register:
+    post:
+      tags: [Auth]
+      summary: Kullanıcı kaydı
+      description: Yeni bir kullanıcı kaydı oluşturur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+              required: [username, email, password]
+      responses:
+        '201':
+          description: Kayıt başarılı, JWT token döner.
+        '400':
+          description: Geçersiz veri veya e-posta zaten kullanılıyor.
+      x-frontend-usage: |
+        Bileşen: Register.jsx
+        Olay: Kullanıcı kayıt formunu doldurup gönderdiğinde tetiklenir.
+        UI: Başarılıysa ana sayfaya yönlendirilir, hata varsa mesaj gösterilir.
+
+  /login:
+    post:
+      tags: [Auth]
+      summary: Kullanıcı girişi
+      description: Var olan bir kullanıcı için oturum açar ve JWT token döner.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required: [email, password]
+      responses:
+        '200':
+          description: Giriş başarılı, JWT token döner.
+        '401':
+          description: Hatalı e-posta veya şifre.
+      x-frontend-usage: |
+        Bileşen: Login.jsx
+        Olay: Kullanıcı giriş formunu doldurup gönderdiğinde tetiklenir.
+        UI: Başarılıysa ana sayfaya yönlendirilir, hata varsa mesaj gösterilir.
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Ürünleri listele
+      description: Tüm ürünleri listeler.
+      responses:
+        '200':
+          description: Ürün listesi döner.
+      x-frontend-usage: |
+        Bileşenler: Home.jsx, ProductDetail.jsx, Cart.jsx
+        Olay: Ana sayfa veya ürün detay sayfası açıldığında tetiklenir.
+        UI: Ürünler listelenir, filtrelenir veya detayda gösterilir.
+
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Ürün detayı
+      description: Belirli bir ürünün detay bilgisini döner.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ürün detayı döner.
+        '404':
+          description: Ürün bulunamadı.
+      x-frontend-usage: |
+        Bileşen: ProductDetail.jsx
+        Olay: Kullanıcı bir ürün kartına tıkladığında tetiklenir.
+        UI: Ürün detayları gösterilir, sepete ekleme yapılabilir.
+
+  /cart/{userId}:
+    get:
+      tags: [Cart]
+      summary: Sepeti görüntüle
+      description: Kullanıcının sepetindeki ürünleri listeler.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sepet içeriği döner.
+      x-frontend-usage: |
+        Bileşen: Cart.jsx
+        Olay: Sepet sayfası açıldığında tetiklenir.
+        UI: Sepetteki ürünler ve miktarları listelenir.
+
+    post:
+      tags: [Cart]
+      summary: Sepete ürün ekle/güncelle
+      description: Kullanıcının sepetine ürün ekler veya miktarını günceller.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productId:
+                  type: string
+                quantity:
+                  type: integer
+              required: [productId, quantity]
+      responses:
+        '200':
+          description: Sepet güncellendi.
+      x-frontend-usage: |
+        Bileşenler: Home.jsx, ProductDetail.jsx, Cart.jsx
+        Olay: Sepete ekle veya miktar değiştirildiğinde tetiklenir.
+        UI: Sepet güncellenir, kullanıcıya bilgi verilir.
+
+    put:
+      tags: [Cart]
+      summary: Sepet miktar güncelle
+      description: Sepetteki ürünün miktarını günceller.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productId:
+                  type: string
+                quantity:
+                  type: integer
+              required: [productId, quantity]
+      responses:
+        '200':
+          description: Sepet güncellendi.
+      x-frontend-usage: |
+        Bileşen: Cart.jsx
+        Olay: Sepette miktar değiştirildiğinde tetiklenir.
+        UI: Sepet içeriği güncellenir.
+
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Sipariş oluştur
+      description: Kullanıcının sepetindeki ürünlerle yeni bir sipariş oluşturur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                cartItems:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      productId:
+                        type: string
+                      quantity:
+                        type: integer
+              required: [userId, cartItems]
+      responses:
+        '201':
+          description: Sipariş başarıyla oluşturuldu.
+      x-frontend-usage: |
+        Bileşen: Cart.jsx
+        Olay: Siparişi tamamla butonuna tıklandığında tetiklenir.
+        UI: Sipariş oluşturulur, kullanıcıya bilgi verilir.
+
+  /orders/user/{userId}:
+    get:
+      tags: [Orders]
+      summary: Kullanıcı siparişlerini listele
+      description: Belirli bir kullanıcının geçmiş siparişlerini listeler.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sipariş listesi döner.
+      x-frontend-usage: |
+        Bileşen: Profile.jsx
+        Olay: Profil sayfası açıldığında tetiklenir.
+        UI: Kullanıcının geçmiş siparişleri listelenir.
+
+  /profile/{userId}:
+    put:
+      tags: [Profile]
+      summary: Profil güncelle
+      description: Kullanıcı profil bilgilerini günceller.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                phoneNumber:
+                  type: string
+                address:
+                  type: string
+      responses:
+        '200':
+          description: Profil başarıyla güncellendi.
+      x-frontend-usage: |
+        Bileşen: Profile.jsx
+        Olay: Profil formu kaydedildiğinde tetiklenir.
+        UI: Bilgiler güncellenir, kullanıcıya bilgi verilir.
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Kullanıcıları listele (admin)
+      description: Tüm kullanıcıları listeler (sadece admin erişebilir).
+      responses:
+        '200':
+          description: Kullanıcı listesi döner.
+      x-frontend-usage: |
+        Bileşen: AdminUsers.jsx
+        Olay: Admin panelinde kullanıcılar sekmesi açıldığında tetiklenir.
+        UI: Kullanıcılar listelenir, düzenleme/silme yapılabilir.
+
+  /admin/products:
+    get:
+      tags: [Admin]
+      summary: Ürünleri listele (admin)
+      description: Tüm ürünleri listeler (sadece admin erişebilir).
+      responses:
+        '200':
+          description: Ürün listesi döner.
+      x-frontend-usage: |
+        Bileşen: AdminProducts.jsx
+        Olay: Admin panelinde ürünler sekmesi açıldığında tetiklenir.
+        UI: Ürünler listelenir, düzenleme/silme yapılabilir.
+
+    post:
+      tags: [Admin]
+      summary: Ürün ekle (admin)
+      description: Yeni ürün ekler (sadece admin erişebilir).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                image:
+                  type: string
+                category:
+                  type: string
+              required: [name, price, image, category]
+      responses:
+        '201':
+          description: Ürün başarıyla eklendi.
+      x-frontend-usage: |
+        Bileşen: AdminProducts.jsx
+        Olay: Admin yeni ürün eklediğinde tetiklenir.
+        UI: Ürün listesi güncellenir.
+
+  /admin/products/{id}:
+    put:
+      tags: [Admin]
+      summary: Ürün güncelle (admin)
+      description: Belirli bir ürünü günceller (sadece admin erişebilir).
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                image:
+                  type: string
+                category:
+                  type: string
+      responses:
+        '200':
+          description: Ürün başarıyla güncellendi.
+      x-frontend-usage: |
+        Bileşen: AdminProducts.jsx
+        Olay: Admin ürün düzenlediğinde tetiklenir.
+        UI: Ürün listesi güncellenir.
+
+    delete:
+      tags: [Admin]
+      summary: Ürün sil (admin)
+      description: Belirli bir ürünü siler (sadece admin erişebilir).
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ürün başarıyla silindi.
+      x-frontend-usage: |
+        Bileşen: AdminProducts.jsx
+        Olay: Admin ürün sildiğinde tetiklenir.
+        UI: Ürün listesi güncellenir.
+
+  /admin/orders:
+    get:
+      tags: [Admin]
+      summary: Siparişleri listele (admin)
+      description: Tüm siparişleri listeler (sadece admin erişebilir).
+      responses:
+        '200':
+          description: Sipariş listesi döner.
+      x-frontend-usage: |
+        Bileşen: AdminOrders.jsx
+        Olay: Admin panelinde siparişler sekmesi açıldığında tetiklenir.
+        UI: Siparişler listelenir, detaylar görüntülenir.
+
+  /admin/stats:
+    get:
+      tags: [Admin]
+      summary: İstatistikleri getir (admin)
+      description: Toplam kullanıcı, sipariş ve gelir gibi özet istatistikleri döner (sadece admin erişebilir).
+      responses:
+        '200':
+          description: İstatistikler döner.
+      x-frontend-usage: |
+        Bileşen: AdminDashboard.jsx
+        Olay: Admin paneli ana sayfası açıldığında tetiklenir.
+        UI: İstatistikler özet olarak gösterilir. 

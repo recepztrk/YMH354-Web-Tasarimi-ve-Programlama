@@ -1,37 +1,30 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    try {
-      const res = await fetch("http://localhost:5000/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+    const result = await login(email, password);
 
-      const data = await res.json();
-
-      if (res.ok && data.user) {
-        localStorage.setItem("user", JSON.stringify(data.user));
-        navigate("/");
-      } else {
-        setError(data.message || "E-posta veya şifre hatalı.");
-      }
-    } catch (err) {
-      console.error("Giriş hatası:", err);
-      setError("Sunucu hatası. Lütfen daha sonra tekrar deneyin.");
+    if (result.success) {
+      navigate("/");
+    } else {
+      setError(result.message);
     }
+
+    setLoading(false);
   };
 
   return (
@@ -61,11 +54,20 @@ const Login = () => {
         </div>
         <button
           type="submit"
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+          disabled={loading}
+          className={`w-full py-2 rounded text-white ${
+            loading ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+          }`}
         >
-          Giriş Yap
+          {loading ? "Giriş Yapılıyor..." : "Giriş Yap"}
         </button>
       </form>
+      <div className="mt-4 text-center text-sm">
+        Hesabınız yok mu?{" "}
+        <Link to="/register" className="text-blue-600 hover:underline">
+          Kayıt Ol
+        </Link>
+      </div>
     </div>
   );
 };

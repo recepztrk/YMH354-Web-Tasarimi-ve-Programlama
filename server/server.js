@@ -3,7 +3,9 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
 const authRoutes = require("./routes/authRoutes");
+
 require("dotenv").config();
+
 
 
 const app = express();
@@ -22,15 +24,25 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB bağlantısı başarılı"))
   .catch((err) => console.error("MongoDB bağlantı hatası:", err
 ));
+const userRoutes = require("./routes/users");
+app.use("/api", userRoutes);
 
+app.use("/api/admin", require("./routes/admin"));
 
+const registerRoutes = require("./routes/register")
+app.use("/api/register", registerRoutes);
 
-// API routes
+const orderRoutes = require("./routes/orders");
+app.use("/api/orders", orderRoutes);
+
 const productRoutes = require("./routes/products");
 app.use("/api/products", productRoutes);
 
-const userRoutes = require("./routes/users");
-app.use("/api/users", userRoutes);
+const profileRoutes = require("./routes/profile");
+app.use("/api/profile", profileRoutes);
+
+const cartRoutes = require('./routes/cart');
+app.use('/api/cart', cartRoutes);
 
 // React frontend (vite -> dist klasörü)
 app.use(express.static(path.join(__dirname, "../client/dist")));

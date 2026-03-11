@@ -101,3 +101,46 @@ footer {
   color: #1e3a8a;
   margin-top: 2rem;
 }
+
+/* DARK MODE */
+.dark {
+  background-color: #181e2a !important;
+  color: #f3f4f6 !important;
+}
+.dark body,
+.dark #root {
+  background-color: #181e2a !important;
+  color: #f3f4f6 !important;
+}
+.dark h1, .dark h2, .dark h3 {
+  color: #fbbf24 !important; /* amber-400 */
+}
+.dark .card {
+  background-color: #232a3b !important;
+  color: #f3f4f6 !important;
+  border-color: #334155 !important;
+}
+.dark .btn-primary {
+  background-color: #fbbf24 !important;
+  color: #181e2a !important;
+}
+.dark .btn-primary:hover {
+  background-color: #f59e42 !important;
+}
+.dark footer {
+  background-color: #232a3b !important;
+  color: #f3f4f6 !important;
+}
+.dark .bg-white {
+  background-color: #232a3b !important;
+  color: #f3f4f6 !important;
+}
+.dark .text-blue-900, .dark .text-blue-700, .dark .text-blue-800 {
+  color: #f3f4f6 !important;
+}
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-green-100, .dark .bg-yellow-100 {
+  background-color: #232a3b !important;
+}
+.dark .border {
+  border-color: #334155 !important;
+}
